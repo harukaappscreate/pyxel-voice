@@ -1,0 +1,17 @@
+recogniser	text	heard	wrong	total
+parakeet	Pyxel is a retro game engine for Python.	Pixel is a retro game engine for Python.	0	8
+moonshine	Pyxel is a retro game engine for Python.	Kixel is a retro game engine for Python.	1	8
+parakeet	Xyzzy and Zork are words from old computer games.	Zizzy and Zork are words from old computer games.	0	9
+moonshine	Xyzzy and Zork are words from old computer games.	Sissy and Zork are words from old computer games.	1	9
+parakeet	On July 4, 1976, about 215 people came to Schenectady.	On July 4, 1976, about 215 people came to Schenectady.	0	10
+moonshine	On July 4, 1976, about 215 people came to Schenectady.	On July 4, 1976, about 215 people came to Schenectady.	0	10
+parakeet	Dr. Nakamura paid $12.50 for 3 cups of matcha.	Dr. Nakamura paid$12.50 for three cups of matcha.	0	10
+moonshine	Dr. Nakamura paid $12.50 for 3 cups of matcha.	Dr. Nakamura paid $12.50 for three cups of matcha.	0	10
+parakeet	Yuki met Siobhan and Nguyen in Reykjavik at 9:45.	Yuki met Soopan and Ngayan and Reykjavik at 9.45.	3	10
+moonshine	Yuki met Siobhan and Nguyen in Reykjavik at 9:45.	You can map so upon and in buy-in in Reykjavik at 9:45.	8	10
+parakeet	The supercalifragilous flibbertigibbet snorfled quietly.	The superclifragelis flippery jibit snorfled quietly.	3	5
+moonshine	The supercalifragilous flibbertigibbet snorfled quietly.	The super gliff rageless flipped each of its snore-fledged quietly.	9	5
+parakeet	Version 3.0.8 runs on Linux, macOS, and Windows.	Version 308 runs on Linux, Mac OS, and Windows.	5	10
+moonshine	Version 3.0.8 runs on Linux, macOS, and Windows.	Version 308 runs on linux mac os and windows.	5	10
+parakeet	Though the tough cough and hiccough plough him through, he laughed.	Though the tough cough and hiccup plow him through, he laughed.	0	11
+moonshine	Though the tough cough and hiccough plough him through, he laughed.	Bow the tough cough and hiccup plow him through. He laughed.	1	11

@@ -1,0 +1,81 @@
+recogniser	text	heard	wrong	total
+parakeet	Good morning, everyone, and welcome to the show.	Good morning, everyone, and welcome to the show.	0	8
+moonshine	Good morning, everyone, and welcome to the show.	Good morning everyone and welcome to the show.	0	8
+parakeet	The kitchen light has been flashing all night.	The kitchen light has been flashing all night.	0	8
+moonshine	The kitchen light has been flashing all night.	A kitchen light has been flashing all night.	1	8
+parakeet	Could you please speak a little louder?	Can you please speak a little louder?	1	7
+moonshine	Could you please speak a little louder?	Could you please speak a little louder?	0	7
+parakeet	My brother keeps his bicycle in the garage.	My brother keeps his bicycle in the garage.	0	8
+moonshine	My brother keeps his bicycle in the garage.	My brother keeps his bicycle on the garage.	1	8
+parakeet	The river froze during the long winter.	The river froze during the long winter.	0	7
+moonshine	The river froze during the long winter.	The river froze during the long winter.	0	7
+parakeet	Dinner is ready, so wash your hands.	Dinner is ready, so wash your hands.	0	7
+moonshine	Dinner is ready, so wash your hands.	Dinner is ready, so wash your hands.	0	7
+parakeet	She painted the fence white last summer.	She painted the fence white last summer.	0	7
+moonshine	She painted the fence white last summer.	She painted the fence white last summer.	0	7
+parakeet	The cat jumped onto the table and stole the cheese.	The cat jumped onto the table and stole the cheese.	0	10
+moonshine	The cat jumped onto the table and stole the cheese.	The cat jumped onto the table and stole the cheese.	0	10
+parakeet	We missed the last bus and had to walk home.	We missed the last bus and had to walk home.	0	10
+moonshine	We missed the last bus and had to walk home.	We missed the last bus and had to walk home.	0	10
+parakeet	There is a big hole in the middle of the road.	There is a big hole in the middle of the road.	0	11
+moonshine	There is a big hole in the middle of the road.	There is a big hole in the middle of the road.	0	11
+parakeet	He speaks French, but he understands German too.	He speaks French, but he understands German too.	0	8
+moonshine	He speaks French, but he understands German too.	He speaks French, but he understands German, too.	0	8
+parakeet	The museum is free on the first Sunday of the month.	The museum is free on the first Sunday of the month.	0	11
+moonshine	The museum is free on the first Sunday of the month.	The museum is free on the first Sunday of the month.	0	11
+parakeet	Please leave your shoes at the door.	Please leave your shoes at the door.	0	7
+moonshine	Please leave your shoes at the door.	Please leave your shoes at the door.	0	7
+parakeet	The rocket will launch in ten seconds.	The rocket will launch in 10 seconds.	0	7
+moonshine	The rocket will launch in ten seconds.	The rocket will launch in 10 seconds.	0	7
+parakeet	I lost my keys somewhere in the park.	I lost my keys somewhere in the park.	0	8
+moonshine	I lost my keys somewhere in the park.	I lost my keys somewhere in the park.	0	8
+parakeet	The baker makes fresh bread every morning.	The baker makes fresh bread every morning.	0	7
+moonshine	The baker makes fresh bread every morning.	The baker makes fresh bread every morning.	0	7
+parakeet	Your password must be longer than six letters.	Your password must be longer than six letters.	0	8
+moonshine	Your password must be longer than six letters.	Your password must be longer than six letters.	0	8
+parakeet	A strong wind blew the leaves off the trees.	A strong wind blew the leaves off the trees.	0	9
+moonshine	A strong wind blew the leaves off the trees.	A strong wind blew the leaves off the trees.	0	9
+parakeet	The movie was too scary for the kids.	The movie was too scary for the kids.	0	8
+moonshine	The movie was too scary for the kids.	The movie was too scary for the kids.	0	8
+parakeet	Press any key to continue your adventure.	Press any key to continue your adventure.	0	7
+moonshine	Press any key to continue your adventure.	Press any key to continue your adventure.	0	7
+parakeet	The farmer sold his sheep at a good price.	The farmer sold his sheep at a good price.	0	9
+moonshine	The farmer sold his sheep at a good price.	The farmers sold his sheep at a good price.	1	9
+parakeet	Don't forget to feed the fish before you leave.	Don't forget to feed the fish before you leave.	0	9
+moonshine	Don't forget to feed the fish before you leave.	Don't forget to feed the fish before you leave.	0	9
+parakeet	The elevator is broken, so take the stairs.	The elevator is broken, so take the stairs.	0	8
+moonshine	The elevator is broken, so take the stairs.	The elevator is broken, so take the stairs.	0	8
+parakeet	Her grandmother lives in a village near the mountains.	Her grandmother lives in a village near the mountains.	0	9
+moonshine	Her grandmother lives in a village near the mountains.	Her grandmother lives in a village near the mountains.	0	9
+parakeet	The player with the highest score wins the game.	The player with the highest score wins the game.	0	9
+moonshine	The player with the highest score wins the game.	The player with the highest score wins the game.	0	9
+parakeet	It takes about an hour to drive to the city.	It takes about an hour to drive to the city.	0	10
+moonshine	It takes about an hour to drive to the city.	It takes about an hour to drive to the city.	0	10
+parakeet	The judge asked the witness a simple question.	The judge asked the witness a simple question.	0	8
+moonshine	The judge asked the witness a simple question.	The judge asked the witness a simple question.	0	8
+parakeet	You need more coins to buy this shield.	You need more coins to buy this shield.	0	8
+moonshine	You need more coins to buy this shield.	You need more coins to buy the shield.	1	8
+parakeet	The museum guide spoke too quickly for us.	The museum guide spoke too quickly for us.	0	8
+moonshine	The museum guide spoke too quickly for us.	The museum guide spoke too quickly for us.	0	8
+parakeet	Someone left a yellow jacket on the chair.	Someone left a yellow jacket on the chair.	0	8
+moonshine	Someone left a yellow jacket on the chair.	Someone left a yellow jacket on the chair.	0	8
+parakeet	Let's meet in front of the station at noon.	Let's meet in front of the station at noon.	0	9
+moonshine	Let's meet in front of the station at noon.	Let's meet in front of the station at Nairn.	1	9
+parakeet	The ship sailed through a thick white fog.	The ship sailed through a thick white fog.	0	8
+moonshine	The ship sailed through a thick white fog.	The ship sounded to a thick white fog.	2	8
+parakeet	My phone battery is almost empty.	My phone battery is almost empty.	0	6
+moonshine	My phone battery is almost empty.	My phone battery is almost empty.	0	6
+parakeet	They are building a new school across the street.	They are building a new school across the street.	0	9
+moonshine	They are building a new school across the street.	They are building a new school across the street.	0	9
+parakeet	The queen wore a purple dress to the party.	The Queen wore a purple dress to the party.	0	9
+moonshine	The queen wore a purple dress to the party.	The Queen wore a purple dress to the party.	0	9
+parakeet	Put the milk back in the fridge, please.	Put the milk back in the fridge, please.	0	8
+moonshine	Put the milk back in the fridge, please.	Put the milk back in the fridge, please.	0	8
+parakeet	The answer is hidden inside the third book.	The answer is hidden inside the third book.	0	8
+moonshine	The answer is hidden inside the third book.	The answer is hidden inside the third book.	0	8
+parakeet	Our flight was delayed because of the storm.	Our flight was delayed because of the storm.	0	8
+moonshine	Our flight was delayed because of the storm.	Our flight was delayed because of the storm.	0	8
+parakeet	He drank a glass of cold orange juice.	He drank a glass of cold orange juice.	0	8
+moonshine	He drank a glass of cold orange juice.	He drank a glass of cold orange juice.	0	8
+parakeet	Congratulations, you have saved the village!	Congratulations, you have saved the village.	0	6
+moonshine	Congratulations, you have saved the village!	Congratulations, you have saved the village.	0	6

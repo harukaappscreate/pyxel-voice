@@ -1,0 +1,8 @@
+# Enough for kana
+pyxel>=2.9.5
+
+# For English. The voice (about 3.4 MB) comes from its author's site the first time
+sanotts==0.7.1
+
+# For kanji. The dictionary comes from its author's site the first time
+jpreprocess==0.2.0

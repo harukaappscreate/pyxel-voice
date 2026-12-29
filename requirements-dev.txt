@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest
+# To measure how well the voice is understood (eval/evaluate.py)
+sherpa-onnx
+scipy

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pyxel Voice (unofficial): type a text, and Pyxel speaks</title>
+    <meta name="description" content="Speaks English and Japanese with Pyxel's built-in tones only, and hands you the MML. An unofficial project." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Pyxel Voice (unofficial)" />
+    <meta property="og:description" content="Type a text, and Pyxel speaks it in English and Japanese, with its built-in tones only. Copy the MML." />
+    <meta property="og:url" content="https://harukaappscreate.github.io/pyxel-voice/" />
+    <meta property="og:image" content="https://harukaappscreate.github.io/pyxel-voice/card.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="top">
+          <h1>Pyxel Voice</h1>
+          <button type="button" id="language" lang="ja">日本語</button>
+        </div>
+        <p class="en">Type a text, and Pyxel speaks it with its built-in tones only. It reads English and Japanese, kanji included.</p>
+        <p class="ja">文字を入れると、Pyxel の標準の音だけでしゃべります。英語も、日本語も、漢字も読めます。</p>
+        <p class="small en">
+          The Japanese voice is based on <a href="https://github.com/yusei-games/mml-voice">mml-voice</a> by yusei-games, the
+          English voice on <a href="https://github.com/Ampixa/sanoTTS">sanoTTS</a> by Ampixa Labs.
+          <strong>Unofficial</strong>: not affiliated with Pyxel, its author, or either of them. No warranty.
+        </p>
+        <p class="small ja">
+          日本語の声は yusei-games さんの <a href="https://github.com/yusei-games/mml-voice">mml-voice</a>、英語の声は Ampixa Labs の
+          <a href="https://github.com/Ampixa/sanoTTS">sanoTTS</a> をもとにしています。<strong>非公式</strong>のページで、Pyxel やその作者、もとの作品の作者とは関係ありません。無保証です。
+        </p>
+      </header>
+
+      <section class="talk">
+        <iframe id="player" src="player.html" title="The Pyxel screen that speaks" tabindex="-1"></iframe>
+        <div class="write">
+          <label for="text"><span class="en">Text to speak</span><span class="ja">しゃべる文</span></label>
+          <textarea id="text" rows="5" spellcheck="false">Hello! こんにちは〜！</textarea>
+          <div class="samples" id="samples" role="group" aria-label="Example texts"></div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" id="speak" class="main"><span class="en">Speak</span><span class="ja">しゃべる</span></button>
+        <button type="button" id="stop"><span class="en">Stop</span><span class="ja">止める</span></button>
+        <div class="status">
+          <p id="status" role="status">Getting ready…</p>
+          <progress id="progress" max="1" value="0"></progress>
+        </div>
+      </div>
+
+      <p class="small en">
+        The page loads about 11 MB when it opens. A text with English needs about 11 MB more, a text with kanji about 17 MB
+        more, each only the first time. What you type is not sent anywhere.
+      </p>
+      <p class="small ja">
+        開くときに約11MB を読み込みます。英語のある文では約11MB、漢字のある文では約17MB を、初めの1回だけ足します。入れた文は、どこにも送りません。
+      </p>
+
+      <details>
+        <summary><span class="en">Change the voice</span><span class="ja">話し方を変える</span></summary>
+        <div class="style">
+          <label><span class="en">Speed</span><span class="ja">速さ</span> <output id="speed-value"></output>
+            <input type="range" id="speed" min="0.6" max="1.6" step="0.05" value="1" /></label>
+          <label><span class="en">Pitch</span><span class="ja">高さ</span> <output id="pitch-value"></output>
+            <input type="range" id="pitch" min="-7" max="7" step="1" value="0" /></label>
+          <label><span class="en">Intonation</span><span class="ja">抑揚</span> <output id="intonation-value"></output>
+            <input type="range" id="intonation" min="0" max="2" step="0.1" value="1" /></label>
+          <label class="check"><input type="checkbox" id="accents" />
+            <span class="en">Look up the accents of kana-only text, too (loads the kanji dictionary, about 17 MB)</span>
+            <span class="ja">かなだけの文にも、上げ下げを付ける（漢字の辞書 約17MB を読み込みます）</span></label>
+        </div>
+      </details>
+
+      <section id="mml" hidden>
+        <h2><span class="en">The MML of this voice</span><span class="ja">この声の MML</span></h2>
+        <p><span class="en">Pyxel alone can play it. Play the four pieces at the same time on channels 0 to 3.</span><span
+          class="ja">Pyxel だけで鳴ります。4本を、チャンネル0〜3で同時に鳴らしてください。</span> <span id="mml-size"></span></p>
+        <ol id="channels" start="0"></ol>
+        <div class="buttons">
+          <button type="button" id="copy-all"><span class="en">Copy all four</span><span class="ja">4本まとめてコピー</span></button>
+          <button type="button" id="copy-python"><span class="en">Copy as Python</span><span class="ja">Python の形でコピー</span></button>
+          <button type="button" id="save"><span class="en">Save as a file</span><span class="ja">ファイルに保存</span></button>
+        </div>
+        <p id="copied" role="status"></p>
+      </section>
+
+      <section class="notes">
+        <h2><span class="en">How to write</span><span class="ja">書き方</span></h2>
+        <ul class="en">
+          <li>ー holds a kana for one beat. 〜 holds it longer and lets the voice waver, in English too: Hello〜.</li>
+          <li>If a kanji is read wrongly, add its reading like this: 春香《はるか》.</li>
+          <li>Texts from Aozora Bunko can be pasted with all their marks.</li>
+          <li>Kana-only text is read as it is written. For は as in “wa”, write わ.</li>
+        </ul>
+        <ul class="ja">
+          <li>「ー」で伸ばし、「〜」で声を揺らしながら長く伸ばします。英語でも Hello〜 と書けます。</li>
+          <li>漢字の読みがちがうときは、「春香《はるか》」のように書くと、その読みになります。</li>
+          <li>青空文庫の文は、《》や［＃…］の印が付いたまま貼れます。</li>
+          <li>かなだけの文は、書いたとおりに読みます。「は」を「わ」と読ませたいときは「わ」と書いてください。</li>
+        </ul>
+      </section>
+
+      <footer>
+        <p class="en">
+          Kanji are read by <a href="https://github.com/jpreprocess/jpreprocess">jpreprocess</a> with the NAIST Japanese
+          Dictionary (<a href="kanji/LICENSES.txt">licences</a>). The sound is <a href="https://github.com/kitao/pyxel">Pyxel</a>.
+          Before you use the English voice in something you sell, read
+          <a href="https://github.com/harukaappscreate/pyxel-voice/blob/main/THIRD_PARTY.md">the terms</a>.
+          <a href="https://github.com/harukaappscreate/pyxel-voice">Program and notes on GitHub</a>
+        </p>
+        <p class="ja">
+          漢字の読みは <a href="https://github.com/jpreprocess/jpreprocess">jpreprocess</a> と NAIST Japanese Dictionary
+          （<a href="kanji/LICENSES.txt">ライセンス</a>）、音は <a href="https://github.com/kitao/pyxel">Pyxel</a> を使っています。
+          英語の声を売る物に使う前に、<a href="https://github.com/harukaappscreate/pyxel-voice/blob/main/THIRD_PARTY.md">条件</a>を読んでください。
+          <a href="https://github.com/harukaappscreate/pyxel-voice">プログラムと説明（GitHub）</a>
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

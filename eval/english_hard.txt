@@ -1,0 +1,8 @@
+Pyxel is a retro game engine for Python.
+Xyzzy and Zork are words from old computer games.
+On July 4, 1976, about 215 people came to Schenectady.
+Dr. Nakamura paid $12.50 for 3 cups of matcha.
+Yuki met Siobhan and Nguyen in Reykjavik at 9:45.
+The supercalifragilous flibbertigibbet snorfled quietly.
+Version 3.0.8 runs on Linux, macOS, and Windows.
+Though the tough cough and hiccough plough him through, he laughed.
