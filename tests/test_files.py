@@ -19,8 +19,9 @@ def test_page_has_the_newest_code():
     """Was python web/build.py forgotten?"""
     with zipfile.ZipFile(ROOT / "docs/pyxel_voice.zip") as pack:
         inside = {name: pack.read(name) for name in pack.namelist()}
-    outside = {f"pyxel_voice/{path.name}": path.read_bytes()
-               for path in (ROOT / "pyxel_voice").glob("*.py")}
+    folder = ROOT / "pyxel_voice"
+    outside = {path.relative_to(ROOT).as_posix(): path.read_bytes()
+               for path in [*folder.glob("*.py"), *folder.glob("voices/*")]}
     assert inside == outside
 
 

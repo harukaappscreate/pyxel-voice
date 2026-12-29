@@ -1,8 +1,8 @@
 // Turns a text into MML. Runs in worker.js in a browser, and in Node for the tests.
 // SPDX-License-Identifier: MIT
 //
-// pyxel_voice runs in Pyodide (Python for browsers). The parts for English and the kanji
-// dictionary are large, so they are fetched only when a text needs them.
+// pyxel_voice runs in Pyodide (Python for browsers). The parts for English, the calculation for the
+// Japanese voice Mei and the dictionary are large, so they are fetched only when a text needs them.
 
 export const PYODIDE_VERSION = "314.0.8";
 // From the same place as Pyxel itself, so that the browser downloads it only once
@@ -43,11 +43,11 @@ from pyxel_voice import reading, voice
 from pyxel_voice.sound import HEADER
 
 def look(text, accents):
-    """What does this text need?"""
+    """What is in this text? English, Japanese, and something that only the dictionary can read"""
     plain, _ = reading.read_marks(text)
-    kanji = accents or voice.needs_reader(text)
-    kinds = [kind for kind, _, _ in voice.split_languages(plain, kanji)]
-    return "en" in kinds, kanji and "ja" in kinds
+    kanji = voice.needs_reader(text)
+    kinds = [kind for kind, _, _ in voice.split_languages(plain, accents or kanji)]
+    return "en" in kinds, "ja" in kinds, kanji and "ja" in kinds
 
 def open_voice():
     import sanotts
@@ -55,19 +55,19 @@ def open_voice():
     synthesizer = sanotts.Synthesizer(english.VOICE, voice_dir="/voice/heart")
     english._synthesizer = lambda: synthesizer
 
-def begin(text, accents, kanji, pitch, speed, intonation):
+def begin(text, kanji, pitch, speed, intonation, japanese):
     """Returns the pieces of this text and the list of what nobody could read. Every text keeps its
     own, because an older text may still be waiting for its files while a newer one is spoken."""
     unread = []
     reader = (lambda sentence: reading.words_from_csv(read_kanji(sentence))) if kanji else None
-    style = voice.Style(pitch=pitch, speed=speed, intonation=intonation)
-    return voice.build_pieces(text, style, reader=reader, accents=accents, unread=unread), unread
+    style = voice.Style(pitch=pitch, speed=speed, intonation=intonation, japanese=japanese)
+    return voice.build_pieces(text, style, reader=reader, accents=kanji, unread=unread), unread
 
 def advance(pieces):
     return next(pieces, None)
 `;
 
-/** Something that went wrong. code: "start", "english", "kanji" (could not be loaded), "silent" or "other". */
+/** Something that went wrong. code: "start", "english", "mei", "kanji" (could not be loaded), "silent" or "other". */
 export class Trouble extends Error {
   constructor(code, detail = "") {
     super(detail || code);
@@ -104,16 +104,21 @@ export class Engine {
 
   // Nothing is fetched twice. After a failure, the next call may try again
   once(name, work) {
-    this.waiting[name] ??= work().catch((error) => {
+    this.waiting[name] ??= Promise.resolve().then(work).catch((error) => {
       delete this.waiting[name];
       throw error instanceof Trouble ? error : new Trouble(name, lastLine(error));
     });
     return this.waiting[name];
   }
 
+  // After a failure, the files that still arrive are not worth a word
+  tell(name, done, total) {
+    if (this.waiting[name]) this.report(name, done, total);
+  }
+
   start() {
     return this.once("start", async () => {
-      this.report("start", 0, 1);
+      this.tell("start", 0, 1);
       const [python, source] = await Promise.all([
         this.loadPyodide(PYODIDE_URLS, PACKAGE_URL),
         this.fetchBytes(new URL("pyxel_voice.zip", this.base)),
@@ -122,7 +127,30 @@ export class Engine {
       python.runPython(SETUP);
       this.python = python;
       this.header = python.globals.get("HEADER");
-      this.report("start", 1, 1);
+      this.tell("start", 1, 1);
+    });
+  }
+
+  numpy() {
+    this.calculator ??= this.python
+      .loadPackage("numpy", { messageCallback: () => {} })
+      // Pyodide does not say when it did not arrive, but then this fails
+      .then(() => this.python.runPython("import numpy"))
+      .catch((error) => {
+        console.warn(error);
+        this.calculator = null;
+        throw new Error("numpy");
+      });
+    return this.calculator;
+  }
+
+  /** The calculation for the Japanese voice Mei. Her voice itself is in pyxel_voice.zip. */
+  mei() {
+    return this.once("mei", async () => {
+      await this.start();
+      this.tell("mei", 0, 1);
+      await this.numpy();
+      this.tell("mei", 1, 1);
     });
   }
 
@@ -136,10 +164,10 @@ export class Engine {
       const total = files.reduce((sum, file) => sum + file.size, NUMPY_SIZE);
       const done = files.map(() => 0);
       let numpy = 0;
-      const show = () => this.report("english", numpy + done.reduce((a, b) => a + b, 0), total);
+      const show = () => this.tell("english", numpy + done.reduce((a, b) => a + b, 0), total);
       show();
       const [, ...bytes] = await Promise.all([
-        this.python.loadPackage("numpy", { messageCallback: () => {} }).then(() => {
+        this.numpy().then(() => {
           numpy = NUMPY_SIZE;
           show();
         }),
@@ -156,7 +184,7 @@ export class Engine {
         this.python.FS.writeFile(`/voice/heart/${name}`, bytes[index + 1]),
       );
       this.python.runPython("import importlib; importlib.invalidate_caches(); open_voice()");
-      this.report("english", 1, 1);
+      this.tell("english", 1, 1);
     });
   }
 
@@ -172,7 +200,7 @@ export class Engine {
         const url = new URL(`kanji/${file}`, this.base);
         const packed = await this.fetchBytes(url, files[file].sha256, (size) => {
           done[name] = size;
-          this.report("kanji", Object.values(done).reduce((a, b) => a + b, 0), total);
+          this.tell("kanji", Object.values(done).reduce((a, b) => a + b, 0), total);
         });
         const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"));
         return new Uint8Array(await new Response(stream).arrayBuffer());
@@ -198,23 +226,33 @@ export class Engine {
         if (reader.read()) throw new Error(`the dictionary does not read: ${result()}`);
         return result();
       });
-      this.report("kanji", 1, 1);
+      this.tell("kanji", 1, 1);
     });
   }
 
-  /** Fetches what this text needs. */
-  async prepare(text, accents = false) {
+  /** Fetches what this text needs. Returns whether the dictionary is used. */
+  async prepare(text, { accents = false, japanese = "mei" } = {}) {
     await this.start();
-    const [english, kanji] = this.python.globals.get("look")(text, accents).toJs();
-    await Promise.all([english && this.english(), kanji && this.kanji()]);
-    return { english, kanji };
+    const mei = japanese === "mei";
+    const [hasEnglish, hasJapanese, needed] = this.python.globals.get("look")(text, accents || mei).toJs();
+    const wanted = needed || (hasJapanese && (accents || mei));
+    const [kanji] = await Promise.all([
+      // Kana can also be read without the dictionary, only not with their accents
+      wanted && this.kanji().then(() => true, (error) => {
+        if (needed || accents) throw error;
+        return false;
+      }),
+      hasJapanese && mei && this.mei(),
+      hasEnglish && this.english(),
+    ]);
+    return kanji;
   }
 
   /** Yields the four pieces of MML of each sentence. At last it returns the characters nobody could read. */
-  async *make(text, { accents = false, pitch = 0, speed = 1, intonation = 1 } = {}) {
-    const { kanji } = await this.prepare(text, accents);
+  async *make(text, { accents = false, japanese = "mei", pitch = 0, speed = 1, intonation = 1 } = {}) {
+    const kanji = await this.prepare(text, { accents, japanese });
     const get = (name) => this.python.globals.get(name);
-    const made = get("begin")(text, accents, kanji, pitch, speed, intonation);
+    const made = get("begin")(text, kanji, pitch, speed, intonation, japanese);
     const [pieces, unread] = made.toJs({ depth: 1 });
     made.destroy();
     const advance = get("advance");

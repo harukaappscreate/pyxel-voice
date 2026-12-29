@@ -91,7 +91,7 @@ async function speak({ id, text, options }) {
 addEventListener("message", async ({ data }) => {
   try {
     if (data.type === "speak") await speak(data);
-    if (data.type === "prepare") await engine.prepare(data.text, data.accents);
+    if (data.type === "prepare") await engine.prepare(data.text, data.options);
   } catch (error) {
     fail(error, data.id);
   }

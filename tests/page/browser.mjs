@@ -8,8 +8,10 @@ import { parentPort } from "node:worker_threads";
 
 export const PAGE = "https://example.github.io/my-repo/";
 const DOCS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../docs");
-// Without a net, VOICE_FILES can name a folder with the files fetched before
+// Without a net, VOICE_FILES can name a folder with the files fetched before, numpy for Pyodide included
 const FILES = process.env.VOICE_FILES;
+const wheel = FILES && fs.readdirSync(FILES).find((name) => /^numpy-.*\.whl$/.test(name));
+const NUMPY = wheel ? path.join(FILES, wheel) : null;
 
 if (parentPort) {
   const asked = [];
@@ -51,7 +53,14 @@ if (parentPort) {
       if (url !== "test:pyodide") return next(url, context);
       const real = import.meta.resolve("pyodide");
       const source = `import { loadPyodide as load } from ${JSON.stringify(real)};
-        export const loadPyodide = () => load({ packageCacheDir: process.env.PYODIDE_CACHE });`;
+        import fs from "node:fs";
+        const numpy = ${JSON.stringify(NUMPY)};
+        export async function loadPyodide() {
+          const python = await load({ packageCacheDir: process.env.PYODIDE_CACHE });
+          if (numpy) python.loadPackage = async () => python.unpackArchive(
+            new Uint8Array(fs.readFileSync(numpy)), "wheel", { extractDir: "/lib/python3.14/site-packages" });
+          return python;
+        }`;
       return { format: "module", source, shortCircuit: true };
     },
   });

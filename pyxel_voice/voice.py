@@ -9,11 +9,11 @@ from dataclasses import dataclass, replace
 from . import japanese, reading
 from .sound import Tracks, join_mml, make_sounds, save_wav
 
-# The middle pitch of the Japanese voice (note number, about 131 Hz), the same as in mml-voice.
-JAPANESE_NOTE = 48
-JAPANESE_MORA_MS = 150
-# Makes Japanese as loud as English
-JAPANESE_VOLUME = 1.2
+# The robot: its middle pitch (note number, about 131 Hz) is the same as in mml-voice
+ROBOT_NOTE = 48
+ROBOT_MORA_MS = 150
+# Makes it as loud as English
+ROBOT_VOLUME = 1.2
 # The short break where the language changes
 SWITCH_MS = 60
 STRETCH_MARKS = japanese.WAVE_MARKS + japanese.LONG_MARK + "ｰ"
@@ -27,12 +27,14 @@ class Style:
     speed: 1 is normal (0.5 to 2)
     intonation: how much the voice goes up and down. 0 is flat (0 to 2)
     volume: 0 to 1
+    japanese: who speaks Japanese. "mei" is a woman and needs numpy, "robot" needs nothing but Pyxel
     """
 
     pitch: float = 0.0
     speed: float = 1.0
     intonation: float = 1.0
     volume: float = 1.0
+    japanese: str = "mei"
 
     def __post_init__(self):
         for name, low, high in (
@@ -40,6 +42,8 @@ class Style:
         ):
             if not low <= getattr(self, name) <= high:
                 raise ValueError(f"{name} has to be between {low} and {high}")
+        if self.japanese not in ("mei", "robot"):
+            raise ValueError('japanese has to be "mei" or "robot"')
 
 
 def _is_japanese(char):
@@ -122,8 +126,14 @@ def _japanese_ending(run):
     return pause
 
 
-def _choose_reader(plain, rubies, reader, accents):
-    """The dictionary for this text. None for kana only: that is read as it is written."""
+def _choose_reader(plain, rubies, reader, accents, speaker):
+    """The dictionary for this text. None: it is read as it is written."""
+    # Mei was made with accents, so she gets them for kana, too, if a dictionary is there
+    if accents is None and speaker == "mei" and any(map(_is_japanese, plain)):
+        try:
+            return reader or reading.jpreprocess_reader()
+        except RuntimeError:
+            pass
     accents = accents and any(map(_is_japanese, plain))
     if not (accents or any(map(reading.is_kanji, plain)) or "ja" in _number_kinds(plain).values()):
         return None
@@ -138,16 +148,17 @@ def _choose_reader(plain, rubies, reader, accents):
         return None
 
 
-def build_pieces(text, style=None, *, reader=None, accents=False, unread=None):
+def build_pieces(text, style=None, *, reader=None, accents=None, unread=None):
     """Turns the text into MML sentence by sentence, so that a long text can begin at once.
 
     reader: a function that reads kanji (from a string to a list of reading.Word). Default: jpreprocess
-    accents: look up kana-only text as well, for its accents and to read は as "wa"
+    accents: look up kana-only text as well, for its accents and to read は as "wa"?
+        None: for Mei if the dictionary is there, for the robot not
     unread: a list that receives the characters nobody could read
     """
     style = style or Style()
     plain, rubies = reading.read_marks(text)
-    reader = _choose_reader(plain, rubies, reader, accents)
+    reader = _choose_reader(plain, rubies, reader, accents, style.japanese)
     tracks = Tracks()
     # A short silence at both ends lets every sound fade out and makes each start the same
     tracks.rest(3)
@@ -181,11 +192,19 @@ def build_pieces(text, style=None, *, reader=None, accents=False, unread=None):
             else:
                 units = japanese.units_as_written(reading.apply_rubies(run, inside))
             pause = _japanese_ending(run)
-            sentences = japanese.speak(
-                tracks, units, note=JAPANESE_NOTE + style.pitch, intonation=style.intonation,
-                mora_ms=round(JAPANESE_MORA_MS / style.speed),
-                volume=JAPANESE_VOLUME * style.volume, unread=unread,
-            )
+            if style.japanese == "mei":
+                from . import mei
+
+                sentences = mei.speak(
+                    tracks, units, semitones=style.pitch, intonation=style.intonation,
+                    speed=style.speed, volume=style.volume, unread=unread,
+                )
+            else:
+                sentences = japanese.speak(
+                    tracks, units, note=ROBOT_NOTE + style.pitch, intonation=style.intonation,
+                    mora_ms=round(ROBOT_MORA_MS / style.speed),
+                    volume=ROBOT_VOLUME * style.volume, unread=unread,
+                )
         while True:
             try:
                 next(sentences)
@@ -212,7 +231,7 @@ class Voice:
         voice.say("Hello、はるか〜！")
     """
 
-    def __init__(self, style=None, *, reader=None, accents=False):
+    def __init__(self, style=None, *, reader=None, accents=None):
         self.style = style or Style()
         self.reader = reader
         self.accents = accents

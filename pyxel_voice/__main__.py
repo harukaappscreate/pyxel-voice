@@ -47,14 +47,17 @@ def main():
     parser.add_argument("--pitch", type=float, default=0, help="height of the voice (semitones, -12 to 12)")
     parser.add_argument("--speed", type=float, default=1, help="speed (0.5 to 2)")
     parser.add_argument("--intonation", type=float, default=1, help="how much the voice goes up and down (0 to 2)")
-    parser.add_argument("--accents", action="store_true", help="look up the accents of kana-only text, too")
+    parser.add_argument("--japanese", choices=("mei", "robot"), default="mei",
+                        help="who speaks Japanese: a woman (mei) or a robot")
+    parser.add_argument("--accents", action=argparse.BooleanOptionalAction,
+                        help="look up the accents of kana-only text? (default: for mei, not for the robot)")
     args = parser.parse_args()
     if (args.text is None) == (args.file is None):
         parser.error("give either a text or --file")
 
     try:
         text = args.text if args.file is None else args.file.read_text(encoding="utf-8-sig")
-        style = Style(pitch=args.pitch, speed=args.speed, intonation=args.intonation)
+        style = Style(pitch=args.pitch, speed=args.speed, intonation=args.intonation, japanese=args.japanese)
         unread = []
         tracks = build_mml(text, style, accents=args.accents, unread=unread)
     except (OSError, RuntimeError, ValueError) as error:

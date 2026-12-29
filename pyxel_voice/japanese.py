@@ -594,12 +594,15 @@ class Unit:
 
     group, high: the accent. Units with the same group belong together, and those with high are high.
     high is None if the accent is not known
+    word, kind: the number of the word, and what kind of word it is (labels.word_kind)
     """
 
     text: str
     whisper: bool = False
     group: int = 0
     high: bool | None = None
+    word: int = 0
+    kind: tuple = (None, None, None)
 
 
 @dataclass(frozen=True)

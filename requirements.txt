@@ -1,8 +1,11 @@
-# Enough for kana
+# Enough for the robot voice and kana
 pyxel>=2.9.5
+
+# For the Japanese voice Mei
+numpy
 
 # For English. The voice (about 3.4 MB) comes from its author's site the first time
 sanotts==0.7.1
 
-# For kanji. The dictionary comes from its author's site the first time
+# For kanji and accents. The dictionary comes from its author's site the first time
 jpreprocess==0.2.0

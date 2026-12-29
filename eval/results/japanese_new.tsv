@@ -1,65 +1,65 @@
 recogniser	text	heard	wrong	total
-reazonspeech	これわ コーヒー です。	これはコーヒーです	0	1
-sense-voice	これわ コーヒー です。	これはコーヒーです	0	1
-reazonspeech	これわ ケーキ です。	これはケーキです	0	1
-sense-voice	これわ ケーキ です。	これは元気です	1	1
-reazonspeech	これわ スーパー です。	これはスーパーです	0	1
-sense-voice	これわ スーパー です。	これはスーパです	1	1
-reazonspeech	これわ ゲーム です。	これはゲームです	0	1
-sense-voice	これわ ゲーム です。	これはゲームです	0	1
-reazonspeech	これわ ノート です。	これはノートです	0	1
-sense-voice	これわ ノート です。	これはノートです	0	1
-reazonspeech	これわ セーター です。	これはセーターです	0	1
-sense-voice	これわ セーター です。	これはセー座です	1	1
-reazonspeech	これわ ラーメン です。	これはラーメンです	0	1
-sense-voice	これわ ラーメン です。	これはラーメンです	0	1
-reazonspeech	これわ ボール です。	これはボールです	0	1
-sense-voice	これわ ボール です。	これはボールです	0	1
-reazonspeech	これわ ロケット です。	これはロケットです	0	1
-sense-voice	これわ ロケット です。	これはローケットです	1	1
-reazonspeech	これわ ベッド です。	これはベッドです	0	1
-sense-voice	これわ ベッド です。	これはベッドです	0	1
-reazonspeech	これわ コップ です。	これはコップです	0	1
-sense-voice	これわ コップ です。	これはコップです	0	1
-reazonspeech	これわ サッカー です。	これはサッカーです	0	1
-sense-voice	これわ サッカー です。	これはサッカーです	0	1
-reazonspeech	これわ ざっし です。	これはざっしです	0	1
-sense-voice	これわ ざっし です。	これは雑誌です	0	1
-reazonspeech	これわ きっぷ です。	これはリップです	1	1
-sense-voice	これわ きっぷ です。	これは一分です	1	1
-reazonspeech	これわ がっこー です。	これは学校です	0	1
-sense-voice	これわ がっこー です。	これは学校です	0	1
-reazonspeech	これわ マッサージ です。	これはマッサージです	0	1
-sense-voice	これわ マッサージ です。	これはマッサージです	0	1
-reazonspeech	これわ パーティー です。	これはわきです	1	1
-sense-voice	これわ パーティー です。	これはパーティーです	0	1
-reazonspeech	これわ ビルディング です。	これはミルリングです	1	1
-sense-voice	これわ ビルディング です。	これはビルディングです	0	1
-reazonspeech	これわ ティッシュ です。	これは実習です	1	1
-sense-voice	これわ ティッシュ です。	これは一種です	1	1
-reazonspeech	これわ フォーク です。	これはぼくです	1	1
-sense-voice	これわ フォーク です。	これはフォクです	1	1
-reazonspeech	これわ ファイル です。	これはファイルです	0	1
-sense-voice	これわ ファイル です。	これはファルです	1	1
-reazonspeech	これわ フィルム です。	これはリズムです	1	1
-sense-voice	これわ フィルム です。	これはリルームです	1	1
-reazonspeech	これわ カフェ です。	これは壁です	1	1
-sense-voice	これわ カフェ です。	これはカフェです	0	1
-reazonspeech	これわ シェフ です。	これはシェフです	0	1
-sense-voice	これわ シェフ です。	これはシェプです	1	1
-reazonspeech	これわ チェック です。	これはチェックです	0	1
-sense-voice	これわ チェック です。	これはチェックです	0	1
-reazonspeech	これわ ジェット です。	これはジェットです	0	1
-sense-voice	これわ ジェット です。	これはジェットです	0	1
-reazonspeech	これわ ウィルス です。	これはニュースです	1	1
-sense-voice	これわ ウィルス です。	これはウイルスです	0	1
-reazonspeech	これわ ウェブ です。	これはウェブです	0	1
-sense-voice	これわ ウェブ です。	これはウェブです	0	1
-reazonspeech	これわ ウォーター です。	これはウォーターです	0	1
-sense-voice	これわ ウォーター です。	これはォー座です	1	1
-reazonspeech	これわ ヴァイオリン です。	これはバイオリンです	0	1
-sense-voice	これわ ヴァイオリン です。	これはバイオリンです	0	1
-reazonspeech	これわ タトゥー です。	これはがくです	1	1
-sense-voice	これわ タトゥー です。	これはザトゥーです	1	1
-reazonspeech	これわ クォーツ です。	これはごうきです	1	1
-sense-voice	これわ クォーツ です。	これはゴーツです	1	1
+reazonspeech	これはコーヒーです。	これはコーヒーです	0	1
+sense-voice	これはコーヒーです。	これはコーヒーです	0	1
+reazonspeech	これはケーキです。	これはケーキです	0	1
+sense-voice	これはケーキです。	これはケーキです	0	1
+reazonspeech	これはスーパーです。	これはスーパーです	0	1
+sense-voice	これはスーパーです。	これはスーパーです	0	1
+reazonspeech	これはゲームです。	これがゲームです	0	1
+sense-voice	これはゲームです。	これはゲームです	0	1
+reazonspeech	これはノートです。	これはノートです	0	1
+sense-voice	これはノートです。	これはノートです	0	1
+reazonspeech	これはセーターです。	これがセーターです	0	1
+sense-voice	これはセーターです。	これはセーターです	0	1
+reazonspeech	これはラーメンです。	これがラーメンです	0	1
+sense-voice	これはラーメンです。	これはザーメンです	1	1
+reazonspeech	これはボールです。	これはボールです	0	1
+sense-voice	これはボールです。	これはボールです	0	1
+reazonspeech	これはロケットです。	これはロケットです	0	1
+sense-voice	これはロケットです。	これはロケットです	0	1
+reazonspeech	これはベッドです。	これはゲットです	1	1
+sense-voice	これはベッドです。	これもビットです	1	1
+reazonspeech	これはコップです。	これはコップです	0	1
+sense-voice	これはコップです。	これはコットです	1	1
+reazonspeech	これはサッカーです。	これはサッカーです	0	1
+sense-voice	これはサッカーです。	これはサッカーです	0	1
+reazonspeech	これはざっしです。	これは雑誌です	0	1
+sense-voice	これはざっしです。	これは雑誌です	0	1
+reazonspeech	これはきっぷです。	これはきっとです	1	1
+sense-voice	これはきっぷです。	これはキ符です	1	1
+reazonspeech	これはがっこーです。	これは学校です	0	1
+sense-voice	これはがっこーです。	これは学校です	0	1
+reazonspeech	これはマッサージです。	これはふさわしいです	1	1
+sense-voice	これはマッサージです。	これもマッサージです	0	1
+reazonspeech	これはパーティーです。	これもパーティーです	0	1
+sense-voice	これはパーティーです。	これはパーティーです	0	1
+reazonspeech	これはビルディングです。	これはビルディングです	0	1
+sense-voice	これはビルディングです。	これはビルディングです	0	1
+reazonspeech	これはティッシュです。	これはできそです	1	1
+sense-voice	これはティッシュです。	これはティッシです	1	1
+reazonspeech	これはフォークです。	これはフォークです	0	1
+sense-voice	これはフォークです。	これはフォークです	0	1
+reazonspeech	これはファイルです。	これもファイルです	0	1
+sense-voice	これはファイルです。	これはファイルです	0	1
+reazonspeech	これはフィルムです。	これもヒルムです	1	1
+sense-voice	これはフィルムです。	これマヒルムです	1	1
+reazonspeech	これはカフェです。	これはかけです	1	1
+sense-voice	これはカフェです。	これはカフェです	0	1
+reazonspeech	これはシェフです。	これはシェフです	0	1
+sense-voice	これはシェフです。	これはシェフです	0	1
+reazonspeech	これはチェックです。	これはチェックです	0	1
+sense-voice	これはチェックです。	これはチェックです	0	1
+reazonspeech	これはジェットです。	これはジェットです	0	1
+sense-voice	これはジェットです。	これはジットです	1	1
+reazonspeech	これはウィルスです。	これがウイルスです	0	1
+sense-voice	これはウィルスです。	これはミルスです	1	1
+reazonspeech	これはウェブです。	これはめどです	1	1
+sense-voice	これはウェブです。	これはネブです	1	1
+reazonspeech	これはウォーターです。	これがモーターです	1	1
+sense-voice	これはウォーターです。	これがモーターです	1	1
+reazonspeech	これはヴァイオリンです。	これはバイオリンです	0	1
+sense-voice	これはヴァイオリンです。	これはバイオリンです	0	1
+reazonspeech	これはタトゥーです。	これはタトゥーです	0	1
+sense-voice	これはタトゥーです。	これはタトゥーです	0	1
+reazonspeech	これはクォーツです。	これはこの図です	1	1
+sense-voice	これはクォーツです。	これはクーツです	1	1

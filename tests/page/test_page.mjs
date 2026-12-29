@@ -116,6 +116,14 @@ const { joinPieces } = await import(pathToFileURL(path.join(DOCS, "engine.js")))
 
 assert.equal(document.documentElement.lang, "en");
 
+const choose = (id) => {
+  $(id).checked = true;
+  $(id).dispatchEvent(new window.Event("change", { bubbles: true }));
+};
+assert.ok($("mei").checked && $("kana-accents").hidden, "the page begins with Mei");
+choose("robot");
+assert.ok(!$("kana-accents").hidden);
+
 console.log("Pyxel is not running yet: the page must not say that it is done");
 $("text").value = "こんにちは";
 click("speak");
@@ -132,7 +140,7 @@ player.voiceState = "ready";
 await until(() => player.voiceQueue.length === 1, "it plays as soon as Pyxel runs");
 await says(/^Done$/);
 
-console.log("Kana: spoken without the parts for English and without the dictionary");
+console.log("The robot and kana: spoken without the parts for English and without the dictionary");
 $("text").value = "";
 $("text").dispatchEvent(new window.Event("input"));
 player.voiceState = "ready";
@@ -144,6 +152,7 @@ let web = await asked();
 assert.ok(web.asked.every((url) => url.startsWith(PAGE)), "nothing comes from other sites yet");
 assert.ok(!web.asked.some((url) => url.includes("kanji")), "nor the dictionary");
 results.kana = joinPieces(player.voiceQueue, HEADER);
+assert.ok($("credit").hidden);
 
 await speak("はしをわたる");
 const plainKana = joinPieces(player.voiceQueue, HEADER);
@@ -182,6 +191,21 @@ await sleep(10);
 results.python = clipboard;
 results.mixed = whole;
 
+console.log("The link to MML Studio");
+// What the Studio itself does with "?mml=" (web/mml-studio/index.html in Pyxel 3.0.8)
+async function studioReads(link) {
+  const url = new URL(link);
+  assert.equal(url.origin + url.pathname, "https://kitao.dev/pyxel/mml-studio/");
+  const raw = atob(url.searchParams.get("mml").replace(/-/g, "+").replace(/_/g, "/"));
+  const stream = new Blob([Uint8Array.from(raw, (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return (await new Response(stream).text()).split(";", 4);
+}
+await until(() => !$("studio").hidden, "the link");
+assert.deepEqual(await studioReads($("open-studio").href), whole);
+click("copy-studio");
+await sleep(10);
+assert.equal(clipboard, $("open-studio").href);
+
 console.log("A long text: begins with the first sentence, and all of it can be copied");
 const { SAMPLES } = await import(pathToFileURL(path.join(DOCS, "samples.js")));
 const long = (ENGLISH ? SAMPLES.slice(-2) : [SAMPLES.at(-2), SAMPLES.at(-2)]).map(({ text }) => text).join("\n");
@@ -191,6 +215,8 @@ await sleep(10);
 results.long = clipboard;
 results.longText = long;
 assert.ok(player.voiceQueue.length > 3);
+await until(() => !$("studio-long").hidden, "too long for a link");
+assert.ok($("studio").hidden);
 
 console.log("Stopping, a new text, letters nobody can read");
 player.voiceQueue.length = 0;
@@ -214,6 +240,24 @@ if (ENGLISH) await speak("Only English.");
 await speak("はしをわたる");
 assert.notDeepEqual(joinPieces(player.voiceQueue, HEADER), plainKana, "kana-only text gets its accents, too");
 $("accents").checked = false;
+
+console.log("Mei");
+choose("mei");
+assert.ok($("kana-accents").hidden);
+await speak("はしをわたる");
+assert.ok(!$("credit").hidden, "her name is shown");
+results.mei = joinPieces(player.voiceQueue, HEADER);
+click("copy-python");
+await sleep(10);
+assert.match(clipboard, /HTS Voice "Mei"/);
+await speak(long);
+results.meiLong = joinPieces(player.voiceQueue, HEADER);
+await speak("本当ですか？");
+results.meiQuestion = joinPieces(player.voiceQueue, HEADER);
+if (ENGLISH) {
+  await speak("Only English.");
+  assert.ok($("credit").hidden);
+}
 $("text").value = " ";
 click("speak");
 assert.match($("status").textContent, /Type a text/);

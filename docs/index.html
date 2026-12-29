@@ -24,13 +24,15 @@
         <p class="en">Type a text, and Pyxel speaks it with its built-in tones only. It reads English and Japanese, kanji included.</p>
         <p class="ja">文字を入れると、Pyxel の標準の音だけでしゃべります。英語も、日本語も、漢字も読めます。</p>
         <p class="small en">
-          The Japanese voice is based on <a href="https://github.com/yusei-games/mml-voice">mml-voice</a> by yusei-games, the
-          English voice on <a href="https://github.com/Ampixa/sanoTTS">sanoTTS</a> by Ampixa Labs.
-          <strong>Unofficial</strong>: not affiliated with Pyxel, its author, or either of them. No warranty.
+          The Japanese voice imitates “Mei” by the MMDAgent Project Team (Nagoya Institute of Technology), the English voice
+          <a href="https://github.com/Ampixa/sanoTTS">sanoTTS</a> by Ampixa Labs. The idea of speaking with MML, and the robot voice, come
+          from <a href="https://github.com/yusei-games/mml-voice">mml-voice</a> by yusei-games.
+          <strong>Unofficial</strong>: not affiliated with Pyxel, its author, or any of them. No warranty.
         </p>
         <p class="small ja">
-          日本語の声は yusei-games さんの <a href="https://github.com/yusei-games/mml-voice">mml-voice</a>、英語の声は Ampixa Labs の
-          <a href="https://github.com/Ampixa/sanoTTS">sanoTTS</a> をもとにしています。<strong>非公式</strong>のページで、Pyxel やその作者、もとの作品の作者とは関係ありません。無保証です。
+          日本語の声は MMDAgent Project Team（名古屋工業大学）の「Mei」、英語の声は Ampixa Labs の
+          <a href="https://github.com/Ampixa/sanoTTS">sanoTTS</a> をまねています。MML でしゃべるという考え方と、ロボットの声は、yusei-games さんの
+          <a href="https://github.com/yusei-games/mml-voice">mml-voice</a> から来ています。<strong>非公式</strong>のページで、Pyxel やその作者、もとの作品の作者とは関係ありません。無保証です。
         </p>
       </header>
 
@@ -53,25 +55,32 @@
       </div>
 
       <p class="small en">
-        The page loads about 11 MB when it opens. A text with English needs about 11 MB more, a text with kanji about 17 MB
-        more, each only the first time. What you type is not sent anywhere.
+        The page loads about 12 MB when it opens, about 20 MB more for Japanese, and about 11 MB more for English, each only
+        the first time. What you type is not sent anywhere. Only a link to MML Studio, if you open it, carries the finished MML to kitao.dev.
       </p>
       <p class="small ja">
-        開くときに約11MB を読み込みます。英語のある文では約11MB、漢字のある文では約17MB を、初めの1回だけ足します。入れた文は、どこにも送りません。
+        開くときに約12MB を読み込みます。日本語のある文では約20MB、英語のある文では約11MB を、初めの1回だけ足します。入れた文は、どこにも送りません。MML Studio のリンクを開いたときだけ、できた MML が kitao.dev に届きます。
       </p>
 
       <details>
         <summary><span class="en">Change the voice</span><span class="ja">話し方を変える</span></summary>
         <div class="style">
+          <fieldset>
+            <legend><span class="en">Japanese voice</span><span class="ja">日本語の声</span></legend>
+            <label class="check"><input type="radio" name="japanese" id="mei" checked />
+              <span class="en">Mei, a woman</span><span class="ja">Mei（女性）</span></label>
+            <label class="check"><input type="radio" name="japanese" id="robot" />
+              <span class="en">Robot</span><span class="ja">ロボット</span></label>
+          </fieldset>
           <label><span class="en">Speed</span><span class="ja">速さ</span> <output id="speed-value"></output>
             <input type="range" id="speed" min="0.6" max="1.6" step="0.05" value="1" /></label>
           <label><span class="en">Pitch</span><span class="ja">高さ</span> <output id="pitch-value"></output>
             <input type="range" id="pitch" min="-7" max="7" step="1" value="0" /></label>
           <label><span class="en">Intonation</span><span class="ja">抑揚</span> <output id="intonation-value"></output>
             <input type="range" id="intonation" min="0" max="2" step="0.1" value="1" /></label>
-          <label class="check"><input type="checkbox" id="accents" />
-            <span class="en">Look up the accents of kana-only text, too (loads the kanji dictionary, about 17 MB)</span>
-            <span class="ja">かなだけの文にも、上げ下げを付ける（漢字の辞書 約17MB を読み込みます）</span></label>
+          <label class="check" id="kana-accents" hidden><input type="checkbox" id="accents" />
+            <span class="en">Give the robot the accents of kana-only text, too (loads the dictionary, about 17 MB)</span>
+            <span class="ja">ロボットの声で、かなだけの文にも上げ下げを付ける（辞書 約17MB を読み込みます）</span></label>
         </div>
       </details>
 
@@ -85,7 +94,19 @@
           <button type="button" id="copy-python"><span class="en">Copy as Python</span><span class="ja">Python の形でコピー</span></button>
           <button type="button" id="save"><span class="en">Save as a file</span><span class="ja">ファイルに保存</span></button>
         </div>
+        <div class="buttons" id="studio" hidden>
+          <a class="button" id="open-studio" target="_blank" rel="noopener"><span class="en">Open in Pyxel MML Studio</span><span class="ja">Pyxel MML Studio で開く</span></a>
+          <button type="button" id="copy-studio"><span class="en">Copy that link</span><span class="ja">そのリンクをコピー</span></button>
+        </div>
+        <p class="small" id="studio-long" hidden><span class="en">This MML is too long for a link to Pyxel MML Studio. A text of a few seconds fits.</span><span
+          class="ja">この MML は長いので、Pyxel MML Studio のリンクにはできません。数秒でしゃべり終わる文なら入ります。</span></p>
         <p id="copied" role="status"></p>
+        <div id="credit" class="small">
+          <p class="en">If you publish something with this Japanese voice, name its source:
+          <em>Voice: HTS Voice "Mei", © 2009-2013 Nagoya Institute of Technology, MMDAgent Project Team, CC BY 3.0, turned into MML</em></p>
+          <p class="ja">この日本語の声を使った物を公開するときは、もとの声の名前を書いてください：
+          <em>声：HTS Voice "Mei"、© 2009-2013 名古屋工業大学 MMDAgent Project Team、CC BY 3.0、MML に変換</em></p>
+        </div>
       </section>
 
       <section class="notes">
@@ -94,27 +115,29 @@
           <li>ー holds a kana for one beat. 〜 holds it longer and lets the voice waver, in English too: Hello〜.</li>
           <li>If a kanji is read wrongly, add its reading like this: 春香《はるか》.</li>
           <li>Texts from Aozora Bunko can be pasted with all their marks.</li>
-          <li>Kana-only text is read as it is written. For は as in “wa”, write わ.</li>
+          <li>The robot reads kana-only text as it is written. For は as in “wa”, write わ.</li>
         </ul>
         <ul class="ja">
           <li>「ー」で伸ばし、「〜」で声を揺らしながら長く伸ばします。英語でも Hello〜 と書けます。</li>
           <li>漢字の読みがちがうときは、「春香《はるか》」のように書くと、その読みになります。</li>
           <li>青空文庫の文は、《》や［＃…］の印が付いたまま貼れます。</li>
-          <li>かなだけの文は、書いたとおりに読みます。「は」を「わ」と読ませたいときは「わ」と書いてください。</li>
+          <li>ロボットの声は、かなだけの文を、書いたとおりに読みます。「は」を「わ」と読ませたいときは「わ」と書いてください。</li>
         </ul>
       </section>
 
       <footer>
         <p class="en">
-          Kanji are read by <a href="https://github.com/jpreprocess/jpreprocess">jpreprocess</a> with the NAIST Japanese
-          Dictionary (<a href="kanji/LICENSES.txt">licences</a>). The sound is <a href="https://github.com/kitao/pyxel">Pyxel</a>.
+          Kanji and accents are read by <a href="https://github.com/jpreprocess/jpreprocess">jpreprocess</a> with the NAIST Japanese
+          Dictionary (<a href="kanji/LICENSES.txt">licences</a>). “Mei” is
+          <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. The sound is <a href="https://github.com/kitao/pyxel">Pyxel</a>.
           Before you use the English voice in something you sell, read
           <a href="https://github.com/harukaappscreate/pyxel-voice/blob/main/THIRD_PARTY.md">the terms</a>.
           <a href="https://github.com/harukaappscreate/pyxel-voice">Program and notes on GitHub</a>
         </p>
         <p class="ja">
-          漢字の読みは <a href="https://github.com/jpreprocess/jpreprocess">jpreprocess</a> と NAIST Japanese Dictionary
-          （<a href="kanji/LICENSES.txt">ライセンス</a>）、音は <a href="https://github.com/kitao/pyxel">Pyxel</a> を使っています。
+          漢字の読みと上げ下げは <a href="https://github.com/jpreprocess/jpreprocess">jpreprocess</a> と NAIST Japanese Dictionary
+          （<a href="kanji/LICENSES.txt">ライセンス</a>）、音は <a href="https://github.com/kitao/pyxel">Pyxel</a> を使っています。「Mei」は
+          <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> です。
           英語の声を売る物に使う前に、<a href="https://github.com/harukaappscreate/pyxel-voice/blob/main/THIRD_PARTY.md">条件</a>を読んでください。
           <a href="https://github.com/harukaappscreate/pyxel-voice">プログラムと説明（GitHub）</a>
         </p>

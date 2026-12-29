@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass, replace
 
 from . import japanese
+from .labels import word_kind
 
 INSTALL_HELP = (
     "Kanji needs jpreprocess: pip install jpreprocess\n"
@@ -139,6 +140,7 @@ class Word:
     pron: the sound in katakana. A kana before ’ is said with breath only
     accent: the voice falls after this kana. 0: it does not fall
     chained: said in one go with the word before
+    kind: numbers for the kind of the word (labels.word_kind)
     """
 
     surface: str
@@ -147,6 +149,7 @@ class Word:
     accent: int
     size: int
     chained: bool
+    kind: tuple = (None, None, None)
 
 
 @functools.lru_cache(maxsize=1)
@@ -161,7 +164,8 @@ def jpreprocess_reader():
 
     def read(text):
         return [
-            Word(w["string"], w["pos"], w["pron"], w["acc"], w["mora_size"], w["chain_flag"] == 1)
+            Word(w["string"], w["pos"], w["pron"], w["acc"], w["mora_size"], w["chain_flag"] == 1, word_kind(
+                ",".join(w[name] for name in ("pos", "pos_group1", "pos_group2", "pos_group3")), w["ctype"], w["cform"]))
             for w in engine.run_frontend(text)
         ]
 
@@ -174,7 +178,8 @@ def words_from_csv(lines):
     for line in lines.splitlines():
         row = line.split(",")
         accent, _, size = row[10].partition("/")
-        words.append(Word(row[0], row[1], row[9], int(accent), int(size or 0), row[12] == "1"))
+        kind = word_kind(",".join(row[1:5]), row[5], row[6])
+        words.append(Word(row[0], row[1], row[9], int(accent), int(size or 0), row[12] == "1", kind))
     return words
 
 
@@ -203,7 +208,7 @@ def to_units(text, rubies, reader, after_english=False):
     for found in _SENTENCES.finditer(text):
         sentence = found[0]
         if not sentence.strip():
-            units += [japanese.Unit(char) for char in sentence]
+            units += [japanese.Unit(char) for char in japanese.normalize(sentence)]
             continue
         inside = [
             replace(ruby, begin=ruby.begin - found.start(), end=ruby.end - found.start())
@@ -395,18 +400,18 @@ def _with_tones(words):
     while index < len(words):
         word = words[index]
         if not _speakable(word.pron):
-            units += [japanese.Unit(char) for char in word.surface if char not in japanese.KANA]
+            units += [japanese.Unit(char) for char in japanese.normalize(word.surface) if char not in japanese.KANA]
             index += 1
             continue
         last = index + 1
         while last < len(words) and words[last].chained and _speakable(words[last].pron):
             last += 1
-        pron = "".join(w.pron for w in words[index:last])
-        kana = japanese.split_units(pron)
+        kana = [(text, whisper, index + number, w.kind) for number, w in enumerate(words[index:last])
+                for text, whisper in japanese.split_units(w.pron)]
         accent = words[index].accent
         # From the second kana on it is high, and after the accent it is low
         count = 0
-        for text, whisper in kana:
+        for text, whisper, number, kind in kana:
             if not count and text in (japanese.LONG_MARK, "〜") and units and units[-1].high is not None:
                 # Hold the end of the word before
                 units.append(replace(units[-1], text=text, whisper=False))
@@ -414,7 +419,7 @@ def _with_tones(words):
             # 〜 does not count when looking for the accent
             count += text != "〜"
             high = count == 1 if accent == 1 else count > 1 and (accent == 0 or count <= accent)
-            units.append(japanese.Unit(text, whisper, group, high))
+            units.append(japanese.Unit(text, whisper, group, high, number, kind))
         group += 1
         index = last
     return units

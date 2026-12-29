@@ -104,7 +104,8 @@ textarea {
   resize: vertical;
 }
 
-button {
+button,
+a.button {
   min-height: 44px;
   padding: 8px 16px;
   border: 1px solid var(--line);
@@ -115,7 +116,8 @@ button {
   cursor: pointer;
 }
 
-button:hover {
+button:hover,
+a.button:hover {
   border-color: var(--accent);
 }
 
@@ -203,6 +205,14 @@ summary {
   font-variant-numeric: tabular-nums;
 }
 
+legend {
+  padding: 0;
+}
+
+.check input {
+  accent-color: var(--accent);
+}
+
 .check {
   display: flex;
   gap: 8px;
@@ -256,7 +266,7 @@ footer {
   gap: 6px;
 }
 
-a {
+a:not(.button) {
   color: var(--accent);
 }
 
@@ -287,4 +297,32 @@ html[lang="ja"] .en {
 
 header .small {
   margin-top: 8px;
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.check[hidden] {
+  display: none;
+}
+
+a.button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.buttons[hidden] {
+  display: none;
+}
+
+#mml em {
+  font-style: normal;
+  user-select: all;
 }

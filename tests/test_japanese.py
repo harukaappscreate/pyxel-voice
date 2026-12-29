@@ -1,4 +1,4 @@
-"""Kana only. This needs neither numpy nor sanoTTS nor jpreprocess."""
+"""The robot voice with kana only. This needs neither numpy nor sanoTTS nor jpreprocess."""
 
 import subprocess
 import sys
@@ -6,8 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from pyxel_voice import build_mml, japanese
+import pyxel_voice
+from pyxel_voice import Style, japanese
 from pyxel_voice.sound import make_sounds
+
+
+def build_mml(text):
+    return pyxel_voice.build_mml(text, Style(japanese="robot"))
 
 
 def phrases(text):
@@ -72,7 +77,9 @@ def test_kana_needs_only_pyxel():
     code = (
         "import sys\n"
         "for name in ('numpy', 'sanotts', 'jpreprocess'): sys.modules[name] = None\n"
-        "from pyxel_voice import build_mml\n"
+        "import pyxel_voice\n"
+        "robot = pyxel_voice.Style(japanese='robot')\n"
+        "build_mml = lambda text, **options: pyxel_voice.build_mml(text, robot, **options)\n"
         "assert len(build_mml('こんにちは、らーめん〜！')) == 4\n"
         "for text, name in (('Hello', 'sanotts'), ('漢字', 'jpreprocess')):\n"
         "    try: build_mml(text)\n"
@@ -81,6 +88,9 @@ def test_kana_needs_only_pyxel():
         "assert build_mml('春香《はるか》です')\n"
         "try: build_mml('Hello', accents=True)\n"
         "except RuntimeError as error: assert 'sanotts' in str(error), error\n"
+        "try: pyxel_voice.build_mml('かな')\n"
+        "except RuntimeError as error: assert 'numpy' in str(error) and 'robot' in str(error), error\n"
+        "else: raise AssertionError('Mei needs numpy')\n"
     )
     root = Path(__file__).resolve().parent.parent
     subprocess.run([sys.executable, "-c", code], cwd=root, check=True)

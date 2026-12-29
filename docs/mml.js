@@ -6,10 +6,31 @@ export function toText(mml) {
   return mml.join("\n") + "\n";
 }
 
-/** A Python program that runs as it is. */
-export function toPython(mml) {
+const STUDIO = "https://kitao.dev/pyxel/mml-studio/";
+// The site took links of 64,000 characters and refused 100,000 (tried on 29 December 2026)
+const STUDIO_LIMIT = 60_000;
+
+/**
+ * A link that opens Pyxel's own MML Studio with these four pieces in it, or null if it would be too long.
+ * The Studio reads them from "?mml=": joined with ";", packed with deflate, written as base64url.
+ */
+export async function studioLink(mml) {
+  const packed = new Blob([mml.join(";")]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  const bytes = new Uint8Array(await new Response(packed).arrayBuffer());
+  if ((bytes.length * 4) / 3 > STUDIO_LIMIT) return null;
+  let text = "";
+  for (const byte of bytes) text += String.fromCharCode(byte);
+  return `${STUDIO}?mml=${btoa(text).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "")}`;
+}
+
+const MEI = `# Voice: HTS Voice "Mei", (c) 2009-2013 Nagoya Institute of Technology,
+# MMDAgent Project Team, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), turned into MML
+`;
+
+/** A Python program that runs as it is. mei: does Mei speak in it? */
+export function toPython(mml, mei) {
   return `# Plays with Pyxel alone (pip install pyxel)
-import pyxel
+${mei ? MEI : ""}import pyxel
 
 MML = [
 ${mml.map((code) => `    ${JSON.stringify(code)},`).join("\n")}

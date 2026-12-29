@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { joinPieces } from "./engine.js";
-import { toPython, toText } from "./mml.js";
+import { studioLink, toPython, toText } from "./mml.js";
 import { SAMPLES } from "./samples.js";
 import { TEXT } from "./text.js";
 
@@ -26,6 +26,7 @@ let trouble = null; // { code, detail }
 let unread = "";
 let pressed = false; // no browser lets a page make a sound before somebody pressed something
 let mml = null;
+let mei = false; // does Mei speak in it? Then her name belongs to it
 
 const worker = new Worker(new URL("worker.js", import.meta.url), { type: "module" });
 
@@ -67,7 +68,9 @@ const options = () => ({
   speed: Number($("speed").value),
   pitch: Number($("pitch").value),
   intonation: Number($("intonation").value),
-  accents: $("accents").checked,
+  japanese: $("robot").checked ? "robot" : "mei",
+  // Mei always gets the accents
+  accents: $("robot").checked && $("accents").checked,
 });
 
 function speak() {
@@ -82,6 +85,7 @@ function speak() {
   setMml(null);
   making = Boolean(text.trim());
   silent = !making;
+  mei = options().japanese === "mei" && /[ぁ-ヺ㐀-鿿々ｦ-ﾟ]/.test(text);
   if (making) worker.postMessage({ type: "speak", id: job, text, options: options() });
   else trouble = { code: "empty", detail: "" };
   show();
@@ -166,7 +170,9 @@ function setMml(value) {
   mml = value;
   $("mml").hidden = !mml;
   $("copied").textContent = "";
+  showStudio();
   if (!mml) return;
+  $("credit").hidden = !mei;
   $("mml-size").textContent = t.size(mml.reduce((sum, code) => sum + code.length, 0));
   $("channels").replaceChildren(
     ...mml.map((code, channel) => {
@@ -184,6 +190,22 @@ function setMml(value) {
       return row;
     }),
   );
+}
+
+let studio = null; // the link to MML Studio, null if the MML is too long for one
+
+async function showStudio() {
+  const now = mml;
+  studio = null;
+  $("studio").hidden = true;
+  $("studio-long").hidden = true;
+  if (!mml) return;
+  const link = await studioLink(mml);
+  if (now !== mml) return; // there is a newer text already
+  studio = link;
+  $("studio").hidden = !link;
+  $("studio-long").hidden = Boolean(link);
+  if (link) $("open-studio").href = link;
 }
 
 async function copy(text, name) {
@@ -214,8 +236,9 @@ function save() {
 }
 
 $("copy-all").addEventListener("click", () => copy(toText(mml), t.all));
-$("copy-python").addEventListener("click", () => copy(toPython(mml), t.python));
+$("copy-python").addEventListener("click", () => copy(toPython(mml, mei), t.python));
 $("save").addEventListener("click", save);
+$("copy-studio").addEventListener("click", () => copy(studio, t.link));
 
 // -------------------- Buttons and fields --------------------
 
@@ -230,11 +253,18 @@ let typing;
 function prepare() {
   clearTimeout(typing);
   typing = setTimeout(() => {
-    worker.postMessage({ type: "prepare", text: $("text").value, accents: $("accents").checked });
+    worker.postMessage({ type: "prepare", text: $("text").value, options: options() });
   }, 600);
 }
 $("text").addEventListener("input", prepare);
 $("accents").addEventListener("change", prepare);
+const showChoice = () => ($("kana-accents").hidden = !$("robot").checked);
+for (const id of ["mei", "robot"]) {
+  $(id).addEventListener("change", () => {
+    showChoice();
+    prepare();
+  });
+}
 
 const SHOW = {
   speed: (value) => t.times(value.toFixed(2)),
@@ -290,4 +320,5 @@ try {
   // Then the page starts in English
 }
 setLanguage(kept === "ja" ? "ja" : "en");
+showChoice(); // a browser may remember the choice after a reload
 prepare();

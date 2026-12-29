@@ -3,4 +3,4 @@
 from .voice import Style, Voice, build_mml
 
 __all__ = ["Style", "Voice", "build_mml"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

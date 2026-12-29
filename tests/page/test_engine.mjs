@@ -8,10 +8,10 @@ const TEXTS = { older: ["o1", "o2"], newer: ["n1", "n2", "n3", "n4", "n5"] };
 const pause = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 const proxy = (value) => ({ toJs: () => value, destroy() {} });
 
-function engineWith(fetchBytes) {
+function engineWith(fetchBytes, report) {
   const names = {
     HEADER: "H",
-    look: (text) => proxy([text === "older", false]),
+    look: (text) => proxy([text === "older", text === "kana", false]),
     begin: (text) => {
       const pieces = Object.assign(TEXTS[text].values(), { destroy() {} });
       return { toJs: () => [pieces, proxy([text])], destroy() {} };
@@ -28,7 +28,7 @@ function engineWith(fetchBytes) {
     runPython() {},
     unpackArchive() {},
   };
-  return new Engine({ loadPyodide: async () => python, fetchBytes, base: "https://example.com/" });
+  return new Engine({ loadPyodide: async () => python, fetchBytes, report, base: "https://example.com/" });
 }
 
 const waiting = [];
@@ -66,6 +66,34 @@ const second = engineWith(async (url) => {
   return new Uint8Array();
 });
 await assert.rejects(second.prepare("older"), (error) => error instanceof Trouble && error.code === "english");
+// Kana can be spoken without the dictionary, as long as nobody asked for the accents
+assert.equal(await second.prepare("kana"), false);
+await assert.rejects(second.prepare("kana", { japanese: "robot", accents: true }), (error) => error.code === "kanji");
+assert.equal(await second.prepare("kana", { japanese: "robot" }), false);
 net = true;
 await second.prepare("older");
-console.log("Two texts at once, and a failed download: passed");
+// Without numpy the Japanese voice is missing, and the message says so
+const third = engineWith(async () => new Uint8Array());
+await third.start();
+third.python.loadPackage = () => Promise.reject(new Error("no net"));
+await assert.rejects(third.prepare("kana"), (error) => error.code === "mei");
+delete third.python.loadPackage;
+third.python.loadPackage = async () => {};
+await third.prepare("kana");
+
+// What still arrives after a failure must not look as if something were being loaded
+const told = [];
+const fourth = engineWith(
+  async (url, _, progress = () => {}) => {
+    if (String(url).endsWith(".whl")) throw new TypeError("Failed to fetch");
+    await pause(20);
+    progress(1);
+    return new Uint8Array();
+  },
+  (what) => told.push(what),
+);
+await assert.rejects(fourth.prepare("older"), (error) => error.code === "english");
+told.length = 0;
+await pause(50);
+assert.deepEqual(told, []);
+console.log("Two texts at once, and failed downloads: passed");

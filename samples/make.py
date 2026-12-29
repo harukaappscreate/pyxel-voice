@@ -10,7 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from pyxel_voice import build_mml
+from pyxel_voice import Style, build_mml
 from pyxel_voice.sound import save_wav
 
 SAMPLES = {
@@ -19,6 +19,7 @@ SAMPLES = {
     "mixed": "Hello, みなさん！ Pyxelの音だけで、しゃべっています〜！",
     "hashi": "橋の端を、箸を持って走る。",
     "nobasu": "すご〜い！ ファミリーレストランで、ケーキとコーヒーをください。ちょっと、待ってね〜。",
+    "robot": "わたしは、ロボットです。よろしく〜！",
     # Lewis Carroll "Alice's Adventures in Wonderland" (1865)
     # https://www.gutenberg.org/ebooks/11
     "alice": (
@@ -42,7 +43,7 @@ SAMPLES = {
 
 def main():
     for name, text in SAMPLES.items():
-        tracks = build_mml(text)
+        tracks = build_mml(text, Style(japanese="robot" if name == "robot" else "mei"))
         (HERE / f"{name}.mml").write_text("\n".join(tracks) + "\n", encoding="ascii", newline="\n")
         print(f"{name}: {save_wav(tracks, HERE / f'{name}.wav'):.1f} seconds")
 

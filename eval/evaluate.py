@@ -6,6 +6,7 @@ ordinary sentences it may do better than a human ear, or worse.
 Usage:
     pip install sherpa-onnx scipy
     python eval/evaluate.py FOLDER_WITH_THE_MODELS [files with sentences ...]
+    python eval/evaluate.py FOLDER_WITH_THE_MODELS --voice robot      (or: ordinary)
 
 The four models are at https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
     sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8            English
@@ -35,7 +36,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from pyxel_voice import build_mml, reading
+from pyxel_voice import Style, build_mml, reading
 from pyxel_voice.sound import save_wav
 
 ENGLISH = ("parakeet", "moonshine")
@@ -116,8 +117,8 @@ def japanese_sounds(text):
 
 # -------------------- One sentence --------------------
 
-def own_voice(text, language):
-    """The voice to compare with: sanoTTS for English, pyopenjtalk for Japanese."""
+def ordinary_voice(text, language):
+    """A synthetic voice to compare with: sanoTTS for English, pyopenjtalk for Japanese."""
     if language == "en":
         import sanotts
 
@@ -129,13 +130,18 @@ def own_voice(text, language):
 
 
 def one(job):
-    text, answers, language, folder, reference = job
-    if reference:
-        samples, rate = own_voice(text, language)
+    text, answers, language, folder, voice = job
+    if voice == "ordinary":
+        samples, rate = ordinary_voice(text, language)
     else:
+        spoken = text
+        if voice == "robot" and answers:
+            # Kana only: the robot reads it as it is written, so it is written the way it sounds
+            spoken = re.sub(r"これは(.*)です。", r"これわ \1 です。", text)
+        style = Style(japanese="robot" if voice == "robot" else "mei")
         with tempfile.TemporaryDirectory() as place:
             path = os.path.join(place, "voice.wav")
-            save_wav(build_mml(text), path)
+            save_wav(build_mml(spoken, style), path)
             with wave.open(path) as f:
                 rate = f.getframerate()
                 samples = np.frombuffer(f.readframes(f.getnframes()), "<i2").astype(float)
@@ -163,19 +169,22 @@ def main():
     parser = argparse.ArgumentParser(description="Lets speech recognition listen to the voice, and counts.")
     parser.add_argument("models", type=Path)
     parser.add_argument("files", nargs="*", type=Path)
-    parser.add_argument("--reference", action="store_true", help="count the voice to compare with")
+    parser.add_argument("--voice", choices=("this", "robot", "ordinary"), default="this",
+                        help="this: English and Mei, robot: the other Japanese one, ordinary: one to compare with")
     parser.add_argument("--jobs", type=int, default=4)
     args = parser.parse_args()
     files = args.files or sorted([*HERE.glob("*.txt"), *HERE.glob("*.tsv")])
+    if args.voice == "robot":
+        files = [path for path in files if path.stem.startswith("japanese")]
     (HERE / "results").mkdir(exist_ok=True)
 
     with multiprocessing.Pool(args.jobs) as pool:
         for path in files:
             language = "en" if path.stem.startswith("english") else "ja"
-            jobs = [(text, answers, language, str(args.models), args.reference)
+            jobs = [(text, answers, language, str(args.models), args.voice)
                     for text, answers in read_lines(path)]
             rows = [row for part in pool.imap(one, jobs, chunksize=1) for row in part]
-            name = path.stem + ("_reference" if args.reference else "")
+            name = path.stem + ("" if args.voice == "this" else f"_{args.voice}")
             with open(HERE / "results" / f"{name}.tsv", "w", encoding="utf-8", newline="\n") as f:
                 f.write("recogniser\ttext\theard\twrong\ttotal\n")
                 f.writelines("\t".join(map(str, row)) + "\n" for row in rows)
